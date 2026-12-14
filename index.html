@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141414">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="FOSO">
+<title>FOSO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&display=swap">
+<style>
+/* VOICE: sobrio, industrial, exacto — el libro de mantenimiento de un taller serio
+   IDEA: la placa de un banco de trabajo: cifras grabadas, reglas finas, un testigo naranja
+   PICTURE: el coche y tres cifras; debajo, el libro de registros
+   COLOUR: grafito #141414, blanco roto #ece8e1, naranja #ff6b1a solo para acción y foco
+   TYPE: Inter en todo; cifras tabulares; cuatro tamaños */
+:root{color-scheme:dark;
+--bg:#141414;--raise:#1b1b1b;--field:#1f1f1f;--ink:#ece8e1;--mut:#8e8a83;--dim:#5f5c57;
+--ln:#ece8e11a;--ln2:#ece8e12e;--ac:#ff6b1a;--aci:#141414;--bad:#ff5a4a;
+--ease:cubic-bezier(.2,.8,.2,1);--out:cubic-bezier(.16,1,.3,1);--t1:150ms;--t2:220ms;--t3:300ms}
+.in{opacity:0;transform:translateY(8px);animation:rise var(--t3) var(--out) forwards;animation-delay:var(--d,0ms)}
+@keyframes rise{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.in{opacity:1;transform:none}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-feature-settings:"cv11","ss01";-webkit-font-smoothing:antialiased;overflow-x:clip}
+.tn{font-variant-numeric:tabular-nums;font-feature-settings:"tnum","cv11","ss01"}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ac);outline-offset:3px;border-radius:4px}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.wrap{max-width:600px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 24px calc(128px + env(safe-area-inset-bottom))}
+@media(min-width:760px){.wrap{padding-bottom:80px}}
+</style>
+</head>
+<body>
+<style>
+.bar{display:flex;align-items:baseline;justify-content:space-between;padding:6px 0 22px;border-bottom:1px solid var(--ln)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:.14em}
+.logo i{width:10px;height:10px;background:var(--ac);display:inline-block;border-radius:2px;animation:mark var(--t3) var(--out) both}
+.logo b{font-weight:700;display:inline-block;clip-path:inset(0 100% 0 0);animation:wipe var(--t3) var(--out) 60ms forwards}
+@keyframes mark{from{transform:scale(0) rotate(-90deg)}}@keyframes wipe{to{clip-path:inset(0 0 0 0)}}
+@media (prefers-reduced-motion:reduce){.logo b{clip-path:none}}
+.tag{font-size:13px;color:var(--mut)}
+.note{font-size:14px;color:var(--mut);padding:14px 0;border-bottom:1px solid var(--ln)}
+.veh{padding-top:30px}
+.veh h1{margin:0;font-size:clamp(34px,9.5vw,46px);font-weight:600;letter-spacing:-.035em;line-height:1}
+.veh .sub{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px;color:var(--mut);font-size:15px}
+.plate{border:1px solid var(--ln2);border-radius:4px;padding:2px 8px;color:var(--ink);font-size:13px;font-weight:500;letter-spacing:.06em}
+.pic{margin:22px -8px 0;aspect-ratio:2.4/1;display:grid;place-items:center}
+.pic img{width:100%;height:100%;object-fit:contain}
+.odo{margin-top:22px;padding-top:18px;border-top:1px solid var(--ln)}
+.odo .l{display:block;font-size:13px;color:var(--mut);margin-bottom:10px}
+.drums{display:flex;align-items:flex-end;gap:5px;font-size:clamp(34px,10.5vw,46px);font-weight:500;line-height:1}
+.dg{position:relative;width:.8em;height:1.3em;overflow:hidden;border-radius:6px;background:#0b0b0b;border:1px solid var(--ln2);box-shadow:inset 0 10px 10px -8px #000,inset 0 -10px 10px -8px #000}
+.dg::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#ffffff0d;pointer-events:none}
+.strip{display:block;transform:translateY(calc(var(--n) * -1.3em));transition:transform var(--t3) var(--out);transition-delay:var(--sd,0ms)}
+.strip span{display:block;height:1.3em;line-height:1.3em;text-align:center}
+.dg.lz{color:var(--dim)}
+.drums.still .strip{transition:none}
+.drums .u{font-size:16px;color:var(--mut);margin:0 0 6px 8px;font-weight:400}
+@media(max-width:380px){.drums{gap:4px}}
+.figs{display:grid;grid-template-columns:1fr 1fr;margin-top:18px;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}
+.fig{padding:16px 0 18px}.fig+.fig{padding-left:20px;border-left:1px solid var(--ln)}.fig:first-child{padding-right:12px}
+.fig .l{display:block;font-size:13px;color:var(--mut);margin-bottom:6px}
+.fig .v{display:block;font-size:22px;font-weight:500;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
+.fig .v small{font-size:13px;font-weight:400;color:var(--mut);margin-left:4px;letter-spacing:0}
+@media(max-width:380px){.fig .v{font-size:20px}.fig+.fig{padding-left:14px}}
+.fig .v.tick{color:var(--ac);transition:color var(--t3) var(--ease)}.fig .v{transition:color var(--t3) var(--ease)}
+</style>
+<main class="wrap">
+  <header class="bar"><div class="logo" aria-label="FOSO"><i></i><b>FOSO</b></div><div class="tag in" style="--d:120ms">Tu coche, al día</div></header>
+  <div id="note"></div>
+  <section class="veh" aria-label="Vehículo">
+    <h1 id="vName" class="in" style="--d:40ms">Mi coche</h1>
+    <div class="sub in" id="vSub" style="--d:80ms"></div>
+    <div class="pic in" id="pic" hidden style="--d:120ms"><img src="focus.webp" alt="" id="vImg"></div>
+    <div class="odo in" style="--d:160ms"><span class="l">Kilometraje</span><div class="drums" id="kmV" role="img" aria-label="Kilometraje desconocido"></div></div>
+    <div class="figs in" style="--d:200ms">
+      <div class="fig"><span class="l">Gasto total</span><span class="v tn" id="totV">0 €</span></div>
+      <div class="fig"><span class="l" id="yLab">Este año</span><span class="v tn" id="yearV">0 €</span></div>
+    </div>
+  </section>
+
+<style>
+.add{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;margin-top:24px;border:0;border-radius:12px;background:var(--ac);color:var(--aci);font-size:16px;font-weight:600;letter-spacing:-.005em;cursor:pointer;transition:transform 100ms var(--ease),background-color 150ms var(--ease)}
+.add:hover{background:#ff7d36}.add:active{transform:scale(.97);transition-duration:80ms}
+.add svg.i{stroke-width:2.2}
+@media(max-width:759px){.add{position:fixed;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));width:auto;margin:0;z-index:20;transition:transform 100ms var(--ease),opacity 160ms var(--ease)}.add.away{opacity:0;transform:translateY(12px);pointer-events:none}
+.fade{position:fixed;left:0;right:0;bottom:0;height:calc(96px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 55%);pointer-events:none;z-index:10}}
+@media(min-width:760px){.fade{display:none}}
+.hist{margin-top:44px}
+.hh{display:flex;align-items:center;gap:12px}
+.hh h2{margin:0;font-size:20px;font-weight:600;letter-spacing:-.02em}
+.hh .c{color:var(--mut);font-size:14px;flex:1}
+.sbtn{width:44px;height:44px;display:grid;place-items:center;border-radius:10px;border:1px solid transparent;background:none;cursor:pointer;color:var(--mut);transition:color 150ms var(--ease),border-color 150ms var(--ease)}
+.sbtn:hover,.sbtn[aria-expanded=true]{color:var(--ink);border-color:var(--ln2)}.sbtn,.x,.sugg button{transition:color var(--t1) var(--ease),border-color var(--t1) var(--ease),transform 80ms var(--ease)}.sbtn:active,.x:active,.sugg button:active{transform:scale(.94)}
+.sbox{display:grid;grid-template-rows:0fr;transition:grid-template-rows 220ms var(--out)}
+.sbox.open{grid-template-rows:1fr}.sbox>div{overflow:hidden}
+.search{display:block;width:100%;min-height:48px;margin:14px 0 4px;padding:0 14px;border:1px solid var(--ln2);border-radius:10px;background:var(--field);font-size:16px;outline:0;transition:border-color 150ms var(--ease)}
+.search:focus{border-color:var(--ac)}
+.list{list-style:none;margin:10px 0 0;padding:0}
+.yr{display:flex;justify-content:space-between;font-size:13px;color:var(--dim);padding:22px 0 8px;border-bottom:1px solid var(--ln)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;row-gap:5px;padding:16px 0 17px;border-bottom:1px solid var(--ln);cursor:pointer;position:relative}
+.row::before{content:"";position:absolute;left:-12px;top:16px;bottom:17px;width:2px;border-radius:2px;background:var(--ac);transform:scaleY(0);transition:transform 180ms var(--ease)}
+@media(hover:hover){.row:hover::before{transform:scaleY(1)}}
+.row{transition:background-color var(--t1) var(--ease)}.row:active{background:#ffffff08}
+.row.gone{overflow:hidden;opacity:0;transform:translateX(-8px);transition:opacity var(--t2) var(--ease),transform var(--t2) var(--ease),height var(--t3) var(--out) 80ms,padding var(--t3) var(--out) 80ms,border-color var(--t3) var(--ease)}
+.row .t{font-size:16px;font-weight:500;line-height:1.35;letter-spacing:-.01em;overflow-wrap:anywhere}
+.row .p{font-size:16px;font-weight:500;text-align:right;white-space:nowrap}
+.row .m{grid-column:1/-1;display:flex;gap:16px;font-size:14px;color:var(--mut);white-space:nowrap}.row .m>span{flex:none}.row .m .s{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.row .o{grid-column:1/-1;font-size:14px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row.new{animation:rowin var(--t3) var(--out)}
+.row.new::before{transform:scaleY(1);transition:transform var(--t3) var(--ease) 900ms}
+@keyframes rowin{from{opacity:0;transform:translateY(-8px)}}
+.acct{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;margin-top:36px;font-size:13px;color:var(--dim)}.acct:empty{display:none}
+.acct button,.link{background:none;border:0;padding:10px 0;color:var(--mut);font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.note.signin{display:flex;gap:16px;align-items:center;justify-content:space-between}.note .link{color:var(--ac);font-weight:600;white-space:nowrap;text-decoration:none;font-size:15px}
+.empty{padding:34px 0;color:var(--mut);line-height:1.6}
+.empty b{display:block;color:var(--ink);font-weight:500;margin-bottom:4px}
+</style>
+  <button class="add in" id="addBtn" style="--d:200ms"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Añadir registro</button>
+  <section class="hist in" aria-label="Historial" style="--d:240ms">
+    <div class="hh"><h2>Historial</h2><span class="c tn" id="cnt"></span><button class="sbtn" id="sBtn" aria-label="Buscar" aria-expanded="false" aria-controls="sbox"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button></div>
+    <div class="sbox" id="sbox"><div><input class="search" id="q" type="search" placeholder="Buscar por intervención, taller, fecha o nota" aria-label="Buscar en el historial" autocomplete="off" tabindex="-1"></div></div>
+    <ul class="list" id="list"></ul>
+  </section>
+  <footer class="acct" id="acct"></footer>
+</main>
+<div class="fade" aria-hidden="true"></div>
+
+<style>
+.ov{position:fixed;inset:0;z-index:50;background:#000000a6;display:flex;align-items:flex-end;justify-content:center;animation:fi 200ms var(--ease)}
+.ov.out{animation:fo var(--t2) var(--ease) forwards}.ov.out .sheet{animation:dn var(--t2) cubic-bezier(.4,0,1,1) forwards}
+.sheet{width:100%;max-width:600px;max-height:94vh;overflow:auto;background:var(--raise);border:1px solid var(--ln);border-bottom:0;border-radius:18px 18px 0 0;padding:10px 24px calc(20px + env(safe-area-inset-bottom));animation:up var(--t3) var(--out)}
+@media(min-width:760px){.ov{align-items:center}.sheet{border-radius:18px;border-bottom:1px solid var(--ln);padding-bottom:24px}}
+@keyframes fi{from{opacity:0}}@keyframes fo{to{opacity:0}}@keyframes up{from{transform:translateY(100%)}}@keyframes dn{to{transform:translateY(100%)}}@keyframes tin{from{transform:translate(-50%,10px);opacity:0}}
+@media(min-width:760px){@keyframes up{from{transform:translateY(16px);opacity:0}}@keyframes dn{to{transform:translateY(12px);opacity:0}}}
+.grab{width:36px;height:4px;border-radius:4px;background:var(--ln2);margin:0 auto 16px}
+@media(min-width:760px){.grab{display:none}}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.sh h3{margin:0;font-size:20px;font-weight:600;letter-spacing:-.02em}
+.x{width:44px;height:44px;margin-right:-10px;display:grid;place-items:center;border:0;background:none;color:var(--mut);cursor:pointer;border-radius:10px}.x:hover{color:var(--ink)}
+.f{display:block;margin-bottom:16px}
+.f>span{display:block;font-size:13px;color:var(--mut);margin-bottom:7px}
+.f input,.f textarea{display:block;width:100%;min-height:52px;padding:13px 14px;border:1px solid var(--ln2);border-radius:10px;background:var(--field);font-size:17px;outline:0;transition:border-color 150ms var(--ease),background-color 150ms var(--ease)}
+.f textarea{min-height:76px;font-size:16px;resize:vertical;line-height:1.45}
+.f input:focus,.f textarea:focus{border-color:var(--ac);background:#232323}
+.f.bad input{border-color:var(--bad)}
+.f input[type=date]{color-scheme:dark}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.unit{position:relative}.unit em{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--dim);font-size:15px;pointer-events:none}.unit input{padding-right:44px}
+.sugg{display:flex;gap:8px;overflow-x:auto;margin:-6px 0 16px;scrollbar-width:none}.sugg::-webkit-scrollbar{display:none}
+.sugg button{flex:none;min-height:36px;padding:0 12px;border:1px solid var(--ln2);border-radius:99px;background:none;color:var(--mut);font-size:14px;cursor:pointer;transition:color 150ms var(--ease),border-color 150ms var(--ease)}
+.sugg button:hover{color:var(--ink);border-color:var(--ink)}
+.acts{display:flex;gap:10px;margin-top:6px}
+.btn{flex:1;min-height:54px;border-radius:12px;border:1px solid var(--ln2);background:transparent;font-size:16px;font-weight:600;cursor:pointer;transition:transform 100ms var(--ease),background-color 150ms var(--ease),border-color 150ms var(--ease)}
+.btn:active{transform:scale(.97);transition-duration:80ms}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:var(--aci)}.btn.pri:hover{background:#ff7d36}
+.btn.pri.ok{background:var(--ac)}.btn .ck{width:26px;height:26px;stroke:var(--aci);stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}.btn .ck path{stroke-dasharray:24;stroke-dashoffset:24;animation:draw var(--t2) var(--out) 40ms forwards}@keyframes draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.btn .ck path{stroke-dashoffset:0}}
+.btn.del{flex:0 0 auto;width:54px;display:grid;place-items:center;color:var(--mut)}
+.btn.del:hover{color:var(--bad);border-color:var(--bad)}
+.btn.del.sure{width:auto;padding:0 16px;background:var(--bad);border-color:var(--bad);color:#fff}
+.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:10px;font-size:15px;font-weight:500;z-index:60;animation:tin var(--t2) var(--out);white-space:nowrap}
+.toast i{width:8px;height:8px;border-radius:2px;background:var(--ac)}.toast svg{width:18px;height:18px;stroke:var(--ac);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:760px){.toast{bottom:28px}}
+</style>
+<script>
+{
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const fD = s => s && /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : '';
+const nf0 = new Intl.NumberFormat('es-ES', { useGrouping: 'always', maximumFractionDigits: 0 });
+const eF = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', useGrouping: 'always' });
+const eur = n => eF.format(n || 0);
+const eurS = n => eF.format(n || 0).replace(/,00(?=\s)/, '');
+const N = v => { if (v === '' || v == null) return null; const x = Number(String(v).replace(/[.\s]/g, '').replace(',', '.')); return isFinite(x) ? x : NaN; };
+const Nd = v => { if (v === '' || v == null) return null; let t = String(v).trim().replace(/\s|€/g, ''); if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, ''); const x = Number(t); return t !== '' && isFinite(x) ? x : NaN; };
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+const IC = { x: '<path d="M6 6l12 12M18 6L6 18"/>', trash: '<path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>' };
+const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+function toast(m, ok) { document.querySelectorAll('.toast').forEach(t => t.remove()); const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = ok ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : '<i></i>'; t.append(m); document.body.append(t); setTimeout(() => t.remove(), 2400); }
+
+/* ---------- Almacenamiento: copia en el dispositivo + sincronización con tu cuenta ---------- */
+const S = { cloud: false, root: null, idb: null, failed: new Map(), data: { vehicles: new Map(), interventions: new Map(), settings: new Map(), tireEvents: new Map() }, q: new Map() };
+const COLLS = Object.keys(S.data);
+const newer = (a, b) => (a.updatedAt || '') > (b.updatedAt || '');
+function openLocal() {
+  return new Promise(res => {
+    let r; try { r = indexedDB.open('cuadro-garaje', 1); } catch (e) { return res(); }
+    r.onupgradeneeded = () => { r.result.createObjectStore('recs', { keyPath: 'k' }); r.result.createObjectStore('files', { keyPath: 'id' }); };
+    r.onerror = () => res();
+    r.onsuccess = () => { S.idb = r.result; const g = S.idb.transaction('recs').objectStore('recs').getAll(); g.onsuccess = () => { g.result.forEach(x => { const c = x.k.split('/')[0]; if (S.data[c]) S.data[c].set(x.v.id, x.v); }); res(); }; g.onerror = () => res(); };
+  });
+}
+function putLocal(c, rec) { if (!S.idb) return Promise.resolve(); return new Promise((res, rej) => { const tx = S.idb.transaction('recs', 'readwrite'); tx.objectStore('recs').put({ k: c + '/' + rec.id, v: rec }); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); }
+function putCloud(c, rec) {
+  const key = c + '/' + rec.id; const prev = S.q.get(key) || Promise.resolve();
+  const p = prev.then(async () => { const ref = S.root.collection(c).doc(rec.id); try { await ref.set(rec); } catch (e) { if (e && e.code === 'unavailable') { await new Promise(r => setTimeout(r, 800)); await ref.set(rec); } else throw e; } })
+    .then(() => { if (S.failed.get(key) === rec) S.failed.delete(key); if (S.pending && !S.failed.size) { S.pending = false; render(); } })
+    .catch(e => { console.error(e); S.failed.set(key, rec); S.pending = true; render(); });
+  S.q.set(key, p); return p;
+}
+function write(c, rec) {
+  putLocal(c, rec).catch(e => { console.error(e); if (!S.cloud && !SB.uid) toast('No se pudo guardar en este dispositivo.'); });
+  if (S.cloud) { putCloud(c, rec); retry(); }
+  if (SB.on) { clearTimeout(SB.t); SB.t = setTimeout(sbSync, 700); }
+}
+/* ---------- Supabase (versión instalable, fuera de Claude), igual que Gastón ---------- */
+const SB = { on: false, client: null, uid: null, email: '', state: '', err: '', busy: false, again: false, t: null };
+const SB_COLLS = ['vehicles', 'interventions', 'settings'];
+const SB_LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
+const loadScript = src => new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = () => rej(new Error('No se pudo cargar ' + src)); document.head.append(el); });
+async function sbStart(cfg) {
+  SB.on = true; SB.state = 'connecting';
+  try { await loadScript(SB_LIB); } catch (e) { SB.state = 'error'; SB.err = 'Sin conexión: tus datos siguen en este dispositivo.'; render(); return; }
+  SB.client = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+  SB.client.auth.onAuthStateChange((_e, sess) => setTimeout(() => sbSession(sess), 0));
+  try { const r = await SB.client.auth.getSession(); sbSession(r.data && r.data.session); } catch (e) { SB.state = 'error'; SB.err = 'Sin conexión: tus datos siguen en este dispositivo.'; render(); }
+  setInterval(() => { if (document.visibilityState === 'visible') sbSync(); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sbSync(); });
+  addEventListener('online', sbSync);
+}
+function sbSession(sess) { const u = sess && sess.user; const prevState = SB.state, prevUid = SB.uid; SB.uid = u ? u.id : null; SB.email = u ? u.email || '' : ''; if (!SB.uid) SB.state = 'signin'; else if (SB.state === 'signin' || SB.state === 'connecting') SB.state = 'syncing'; if (prevUid !== SB.uid || prevState !== SB.state) render(); if (SB.uid) sbSync(); }
+async function sbSync() {
+  if (!SB.on || !SB.uid) return;
+  if (SB.busy) { SB.again = true; return; }
+  SB.busy = true;
+  try {
+    const r = await SB.client.from('foso_data').select('data,at').maybeSingle(); if (r.error) throw r.error;
+    let pulled = false, push = !r.data;
+    if (r.data) {
+      let remote = {}; try { remote = JSON.parse(r.data.data) || {}; } catch (e) { }
+      SB_COLLS.forEach(c => {
+        const rm = new Map((remote[c] || []).map(x => [x.id, x]));
+        rm.forEach((x, k) => { const l = S.data[c].get(k); if (!l || newer(x, l)) { S.data[c].set(k, x); putLocal(c, x).catch(() => { }); pulled = true; } });
+        S.data[c].forEach((l, k) => { const x = rm.get(k); if (!x || newer(l, x)) push = true; });
+      });
+    }
+    if (push) { const data = JSON.stringify(Object.fromEntries(SB_COLLS.map(c => [c, [...S.data[c].values()]]))); const u = await SB.client.from('foso_data').upsert({ user_id: SB.uid, data, at: Date.now() }, { onConflict: 'user_id' }); if (u.error) throw u.error; }
+    const was = SB.state; SB.state = 'ok'; SB.err = '';
+    if (pulled || was !== 'ok') render();
+  } catch (e) {
+    console.error(e); SB.state = 'error';
+    SB.err = navigator.onLine === false ? 'Sin conexión: guardado en este dispositivo, se enviará al volver.' : /relation|does not exist|foso_data/i.test(e.message || '') ? 'Falta crear la tabla foso_data en Supabase (paso 2 de las instrucciones).' : 'No se pudo sincronizar: ' + (e.message || e);
+    render(); clearTimeout(SB.t); SB.t = setTimeout(sbSync, 15000);
+  } finally { SB.busy = false; if (SB.again) { SB.again = false; sbSync(); } }
+}
+function retry() { if (!S.cloud) return; [...S.failed.entries()].forEach(([k, r]) => { S.failed.delete(k); putCloud(k.split('/')[0], r); }); }
+addEventListener('online', retry);
+async function init() {
+  await openLocal();
+  let db = null, user = null, id = null;
+  try { if (window.claude && window.claude.use) [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]); } catch (e) { }
+  try { id = user ? await user.id() : null; } catch (e) { }
+  if (!(db && id)) { const cfg = window.FOSO_CONFIG; if (!window.claude && cfg && /^https:\/\//.test(cfg.supabaseUrl || '') && cfg.supabaseKey && !/PEGA_AQUI/.test(cfg.supabaseUrl + cfg.supabaseKey)) sbStart(cfg); return; }
+  S.cloud = true; S.root = db.doc('data/users/' + id + '/garage');
+  await new Promise(res => {
+    let pend = COLLS.length, done = false; const fin = () => { if (!done) { done = true; res(); } };
+    const timer = setTimeout(() => { S.slow = true; fin(); }, 10000);
+    COLLS.forEach(c => {
+      let first = true;
+      S.root.collection(c).onSnapshot(snap => {
+        const remote = new Map(); snap.docs.forEach(d => d.exists && remote.set(d.id, { ...d.data(), id: d.id }));
+        let changed = false;
+        remote.forEach((r, k) => { const l = S.data[c].get(k); if (!l || newer(r, l)) { S.data[c].set(k, r); putLocal(c, r).catch(() => { }); changed = true; } });
+        if (first) {
+          // Lo que se guardó en este dispositivo sin conexión a tu cuenta sube ahora a la nube
+          S.data[c].forEach((l, k) => { const r = remote.get(k); if (!r || newer(l, r)) putCloud(c, l); });
+          first = false; if (--pend === 0) { clearTimeout(timer); fin(); }
+        } else if (changed) render();
+      }, () => { if (first) { first = false; if (--pend === 0) { clearTimeout(timer); fin(); } } });
+    });
+  });
+}
+function save(c, o) { const r = JSON.parse(JSON.stringify(o)); if (!r.id) { r.id = uid(); r.createdAt = new Date().toISOString(); } r.updatedAt = new Date().toISOString(); S.data[c].set(r.id, r); write(c, r); render(); return r; }
+function del(c, id) { const o = S.data[c].get(id); if (!o) return; save(c, { id, vehicleId: o.vehicleId, createdAt: o.createdAt, deleted: true }); }
+
+/* ---------- Dominio ---------- */
+let VID = null;
+const veh = () => S.data.vehicles.get(VID);
+const recs = () => [...S.data.interventions.values()].filter(r => r.vehicleId === VID && !r.deleted).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.km || 0) - (a.km || 0) || (b.createdAt || '').localeCompare(a.createdAt || ''));
+function curKm() { const ks = recs().map(r => r.km).filter(k => typeof k === 'number'); return ks.length ? Math.max(...ks) : null; }
+function prepare() {
+  const seed = window.FOSO_SEED || {};
+  ['vehicles', 'interventions', 'settings'].forEach(c => (seed[c] || []).forEach(x => { const l = S.data[c].get(x.id); if (!l || newer(x, l)) { S.data[c].set(x.id, x); write(c, x); } }));
+  const set = S.data.settings.get('main') || {};
+  if (!S.data.vehicles.size) save('vehicles', { id: 'focus-mk4', brand: 'Ford', model: 'Focus MK4', trim: 'ST-Line', year: 2019, engine: '1.5 EcoBlue', power: 120, fuel: 'Diésel' });
+  VID = set.activeVid && S.data.vehicles.get(set.activeVid) ? set.activeVid : [...S.data.vehicles.keys()][0];
+  // Montajes de neumáticos de la primera versión → historial (el original se conserva)
+  const POS = { FL: 'delantero izquierdo', FR: 'delantero derecho', RL: 'trasero izquierdo', RR: 'trasero derecho' };
+  for (const e of S.data.tireEvents.values()) {
+    const id = 'mig-' + e.id; if (S.data.interventions.has(id) || !e.cost) continue;
+    const pos = e.positions || [];
+    const where = pos.length === 4 ? 'los cuatro neumáticos' : pos.length === 2 && pos.every(p => p[0] === 'F') ? 'neumáticos delanteros' : pos.length === 2 && pos.every(p => p[0] === 'R') ? 'neumáticos traseros' : pos.length ? 'neumático ' + pos.map(p => POS[p]).join(', ') : 'neumáticos';
+    save('interventions', { id, vehicleId: e.vehicleId || VID, title: e.type === 'Montaje' ? 'Montaje de ' + where : (e.type || 'Neumáticos'), date: e.date, km: e.km ?? null, total: e.cost, notes: (e.notes || '').replace(/^(Pareja|Cuatro neumáticos|Individual)\s*·\s*/, '') || null, from: 'tireEvents/' + e.id });
+  }
+}
+
+/* ---------- Pantalla ---------- */
+let query = '', lastNew = null; const prev = {};
+const RM = matchMedia('(prefers-reduced-motion: reduce)');
+function setV(el, val, fmt) {
+  const from = prev[el.id]; prev[el.id] = val;
+  if (val == null) { el.textContent = '—'; return; }
+  if (from == null || from === val || RM.matches) { el.innerHTML = fmt(val); return; }
+  cancelAnimationFrame(el._raf); const t0 = performance.now(), D = 300;
+  el.classList.add('tick');
+  const step = t => { const k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3); el.innerHTML = fmt(from + (val - from) * e); if (k < 1) el._raf = requestAnimationFrame(step); else { el.innerHTML = fmt(val); el.classList.remove('tick'); } };
+  el._raf = requestAnimationFrame(step);
+}
+const DIG = '<span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span>';
+function odo(km) {
+  const box = $('#kmV'); const str = km == null ? '000000' : String(Math.round(km)).padStart(6, '0');
+  box.setAttribute('aria-label', km == null ? 'Kilometraje sin registrar' : nf0.format(km) + ' kilómetros');
+  let cells = box.querySelectorAll('.dg');
+  if (cells.length !== str.length) {
+    box.classList.add('still');
+    box.innerHTML = [...str].map(() => `<span class="dg tn" aria-hidden="true"><span class="strip" style="--n:0">${DIG}</span></span>`).join('') + '<span class="u" aria-hidden="true">km</span>';
+    cells = box.querySelectorAll('.dg'); void box.offsetWidth;
+  }
+  const lead = km == null ? str.length : str.search(/[1-9]/) === -1 ? str.length - 1 : str.search(/[1-9]/);
+  cells.forEach((c, i) => { c.classList.toggle('lz', i < lead || km == null); const st = c.firstChild; st.style.setProperty('--sd', ((str.length - 1 - i) * 35) + 'ms'); st.style.setProperty('--n', str[i]); });
+  requestAnimationFrame(() => requestAnimationFrame(() => box.classList.remove('still')));
+}
+const fEu = n => esc(eurS(Math.round(n * 100) / 100));
+function render() {
+  if (!VID) return;
+  const v = veh() || {}; const R = recs(); const y = today().slice(0, 4);
+  const model = (v.model || '').replace(/\s*MK\d+$/i, '');
+  $('#vName').textContent = [v.brand, model].filter(Boolean).join(' ') || 'Mi coche';
+  const gen = (v.model || '').match(/MK\d+/i)?.[0];
+  const plate = v.plate ? v.plate.replace(/^(\d{4})\s*([A-Z]{3})$/i, '$1 $2').toUpperCase() : '';
+  $('#vSub').innerHTML = [[gen, v.trim, v.year].filter(Boolean).map(esc).join(' · '), plate ? `<span class="plate tn">${esc(plate)}</span>` : ''].filter(Boolean).join('');
+  $('#pic').hidden = !(/focus/i.test(v.model || '') || v.id === 'focus-mk4');
+  const km = curKm();
+  odo(km);
+  setV($('#totV'), R.reduce((s, r) => s + (Number(r.total) || 0), 0), fEu);
+  $('#yLab').textContent = 'En ' + y;
+  setV($('#yearV'), R.filter(r => (r.date || '').startsWith(y)).reduce((s, r) => s + (Number(r.total) || 0), 0), fEu);
+  const q = norm(query.trim());
+  const L = q ? R.filter(r => norm([r.title, r.shop, r.notes, fD(r.date), r.km != null ? nf0.format(r.km) : ''].join(' ')).includes(q)) : R;
+  $('#cnt').textContent = R.length ? (q ? L.length + ' de ' + R.length : String(R.length)) : '';
+  $('#sBtn').hidden = !R.length;
+  let yr = null, h = '';
+  L.forEach(r => {
+    const ry = (r.date || '').slice(0, 4);
+    if (!q && ry !== yr) { yr = ry; const yt = R.filter(x => (x.date || '').startsWith(ry)).reduce((s, x) => s + (Number(x.total) || 0), 0); h += `<li class="yr tn"><span>${esc(ry)}</span><span>${esc(eurS(yt))}</span></li>`; }
+    h += `<li class="row${r.id === lastNew ? ' new' : ''}" tabindex="0" role="button" aria-label="Editar ${esc(r.title)}" data-id="${esc(r.id)}"><span class="t">${esc(r.title || 'Sin título')}</span><span class="p tn">${r.total != null && r.total !== '' ? esc(eur(r.total)) : '—'}</span><span class="m tn"><span>${esc(fD(r.date))}</span>${r.km != null ? `<span>${esc(nf0.format(r.km))} km</span>` : ''}${r.shop ? `<span class="s">${esc(r.shop)}</span>` : ''}</span>${r.notes ? `<span class="o">${esc(r.notes)}</span>` : ''}</li>`;
+  });
+  lastNew = null;
+  $('#list').innerHTML = h || (R.length ? `<li class="empty">Nada coincide con «${esc(query)}».</li>` : `<li class="empty"><b>El libro está en blanco.</b>Cada vez que le hagas algo al coche, apúntalo con «Añadir registro».</li>`);
+  $('#acct').innerHTML = SB.on && SB.uid ? `<span>${esc(SB.state === 'error' ? 'Pendiente de sincronizar' : 'Guardado en tu nube')} · ${esc(SB.email)}</span><button type="button" id="outBtn">Cerrar sesión</button>` : '';
+  if (SB.on) { $('#note').innerHTML = !SB.uid && SB.state !== 'connecting' ? `<div class="note signin"><span>Guardado en este dispositivo. Entra con tu cuenta (la misma de Gastón) para tenerlo también en la nube.</span><button type="button" class="link" id="inBtn">Entrar</button></div>` : SB.state === 'error' ? `<div class="note">${esc(SB.err)}</div>` : ''; return; }
+  $('#note').innerHTML = !S.idb && !S.cloud ? '<div class="note">Este navegador no permite guardar datos: los cambios se perderán al cerrar.</div>' : !S.cloud ? '<div class="note">Guardado en este dispositivo. Abre FOSO con tu cuenta de Claude para copiarlo también en tu cuenta y verlo en otros dispositivos.</div>' : S.pending ? '<div class="note">Guardado en este dispositivo. Se copiará a tu cuenta en cuanto vuelva la conexión.</div>' : S.slow ? '<div class="note">La sincronización va lenta; puede faltar algún dato reciente.</div>' : '';
+}
+
+/* ---------- Hoja de registro ---------- */
+function sheet(html, onMount) {
+  const ov = document.createElement('div'); ov.className = 'ov';
+  ov.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div>`;
+  const back = document.activeElement;
+  document.body.append(ov); document.body.style.overflow = 'hidden'; $('#addBtn').classList.add('away');
+  let closed = false;
+  const close = () => { if (closed) return; closed = true; document.removeEventListener('keydown', key); ov.classList.add('out'); setTimeout(() => { ov.remove(); document.body.style.overflow = ''; $('#addBtn').classList.remove('away'); back && back.focus && back.focus({ preventScroll: true }); }, RM.matches ? 0 : 220); };
+  const key = e => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', key);
+  ov.addEventListener('mousedown', e => { if (e.target === ov) close(); });
+  onMount(ov.querySelector('.sheet'), close);
+}
+function openRecord(r) {
+  const isNew = !r; r = r || {};
+  const R = recs(); const ck = curKm();
+  const titles = [...new Set(R.map(x => x.title).filter(Boolean))];
+  const shops = [...new Set(R.map(x => x.shop).filter(Boolean))];
+  sheet(`<div class="sh"><h3>${isNew ? 'Nuevo registro' : 'Editar registro'}</h3><button type="button" class="x" data-x="c" aria-label="Cerrar">${ic('x')}</button></div>
+  <form novalidate autocomplete="off">
+    <label class="f" id="fT"><span>Intervención</span><input name="title" list="dlT" enterkeyhint="next" value="${esc(r.title || '')}" placeholder="Cambio de aceite y filtro"></label>
+    <datalist id="dlT">${titles.slice(0, 40).map(t => `<option value="${esc(t)}">`).join('')}</datalist>
+    ${isNew && titles.length ? `<div class="sugg" aria-label="Recientes">${titles.slice(0, 6).map(t => `<button type="button" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : ''}
+    <div class="pair">
+      <label class="f" id="fK"><span>Kilometraje</span><div class="unit"><input name="km" class="tn" inputmode="numeric" enterkeyhint="next" value="${r.km != null ? esc(nf0.format(r.km)) : (isNew && ck != null ? esc(nf0.format(ck)) : '')}"><em>km</em></div></label>
+      <label class="f" id="fP"><span>Precio</span><div class="unit"><input name="total" class="tn" inputmode="decimal" enterkeyhint="done" value="${r.total != null ? esc(String(r.total).replace('.', ',')) : ''}" placeholder="0,00"><em>€</em></div></label>
+    </div>
+    <div class="pair">
+      <label class="f" id="fD"><span>Fecha</span><input name="date" type="date" class="tn" value="${esc(r.date || today())}"></label>
+      <label class="f"><span>Taller <span style="color:var(--dim)">· opcional</span></span><input name="shop" list="dlS" enterkeyhint="next" value="${esc(r.shop || '')}" placeholder="Dónde se hizo"></label>
+    </div>
+    <datalist id="dlS">${shops.map(t => `<option value="${esc(t)}">`).join('')}</datalist>
+    <label class="f"><span>Observaciones <span style="color:var(--dim)">· opcional</span></span><textarea name="notes" rows="2">${esc(r.notes || '')}</textarea></label>
+    <div class="acts">${isNew ? '' : `<button type="button" class="btn del" aria-label="Eliminar registro">${ic('trash')}</button>`}<button type="submit" class="btn pri">${isNew ? 'Guardar registro' : 'Guardar cambios'}</button></div>
+  </form>`, (el, close) => {
+    const f = el.querySelector('form');
+    if (isNew) setTimeout(() => f.title.focus({ preventScroll: true }), matchMedia('(min-width:760px)').matches ? 60 : 300);
+    el.querySelectorAll('[data-x=c]').forEach(b => b.onclick = close);
+    el.querySelectorAll('.sugg button').forEach(b => b.onclick = () => { f.title.value = b.dataset.t; f.km.focus(); f.km.select(); });
+    f.title.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); f.km.focus(); f.km.select(); } });
+    f.km.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); f.total.focus(); } });
+    f.km.addEventListener('blur', () => { const n = N(f.km.value); if (n != null && !isNaN(n)) f.km.value = nf0.format(n); });
+    const d = el.querySelector('.del');
+    if (d) d.onclick = () => { if (!d.classList.contains('sure')) { d.classList.add('sure'); d.textContent = 'Eliminar'; d.focus(); setTimeout(() => { if (d.isConnected) { d.classList.remove('sure'); d.innerHTML = ic('trash'); } }, 3000); return; } close(); setTimeout(() => removeRow(r.id), 180); };
+    f.onsubmit = e => {
+      e.preventDefault();
+      const title = f.title.value.trim(), shop = f.shop.value.trim(), date = f.date.value, km = N(f.km.value), total = Nd(f.total.value), notes = f.notes.value.trim();
+      const bad = { fT: !title, fD: !/^\d{4}-\d{2}-\d{2}$/.test(date), fK: isNaN(km) || (km != null && km < 0), fP: isNaN(total) || (total != null && total < 0) };
+      Object.entries(bad).forEach(([k, b]) => el.querySelector('#' + k).classList.toggle('bad', b));
+      if (Object.values(bad).some(Boolean)) { toast(!title ? 'Indica la intervención' : 'Revisa los campos marcados'); (bad.fT ? f.title : bad.fK ? f.km : bad.fP ? f.total : f.date).focus(); return; }
+      if (isNew) { const twin = recs().find(x => x.date === date && norm(x.title) === norm(title) && (x.total ?? null) === (total ?? null)); if (twin && !f.dataset.dup) { f.dataset.dup = 1; toast('Ya existe un registro igual. Pulsa otra vez para guardarlo.'); return; } }
+      const b = f.querySelector('.btn.pri'); b.disabled = true; b.classList.add('ok'); b.innerHTML = '<svg class="ck" viewBox="0 0 24 24" aria-label="Guardado"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+      setTimeout(() => { close(); setTimeout(() => { const saved = save('interventions', { ...r, vehicleId: r.vehicleId || VID, title, shop: shop || null, date, km, total, notes: notes || null }); if (isNew) { lastNew = saved.id; render(); } toast(isNew ? 'Registro guardado' : 'Cambios guardados', true); }, 120); }, RM.matches ? 0 : 320);
+    };
+  });
+}
+function removeRow(id) {
+  const li = [...document.querySelectorAll('.row')].find(x => x.dataset.id === id);
+  if (!li || RM.matches) { del('interventions', id); toast('Registro eliminado', true); return; }
+  li.style.height = li.offsetHeight + 'px'; void li.offsetHeight;
+  li.classList.add('gone'); li.style.height = '0px'; li.style.paddingTop = '0px'; li.style.paddingBottom = '0px'; li.style.borderColor = 'transparent';
+  setTimeout(() => { del('interventions', id); toast('Registro eliminado', true); }, 380);
+}
+document.querySelectorAll('.in').forEach(el => { const end = e => { if (e.target === el) { el.classList.remove('in'); el.style.removeProperty('--d'); el.removeEventListener('animationend', end); } }; el.addEventListener('animationend', end); });
+function openAuth() {
+  sheet(`<div class="sh"><h3>Entrar</h3><button type="button" class="x" data-x="c" aria-label="Cerrar">${ic('x')}</button></div>
+  <p style="margin:-8px 0 18px;color:var(--mut);font-size:15px">Usa la misma cuenta que en Gastón.</p>
+  <form novalidate id="authF"><label class="f"><span>Correo electrónico</span><input name="email" type="email" autocomplete="email" inputmode="email" required></label>
+  <label class="f" id="pwF"><span>Contraseña</span><input name="pw" type="password" autocomplete="current-password"></label>
+  <label class="f" id="codeF" hidden><span>Código recibido por correo</span><input name="code" inputmode="numeric" autocomplete="one-time-code"></label>
+  <div class="acts"><button type="submit" class="btn pri" id="authGo">Entrar</button></div>
+  <button type="button" class="link" id="codeBtn" style="display:block;margin:10px auto 0">Prefiero recibir un código por correo</button></form>`, (el, close) => {
+    const f = el.querySelector('form'); let mode = 'pw';
+    el.querySelector('[data-x=c]').onclick = close; setTimeout(() => f.email.focus(), 300);
+    el.querySelector('#codeBtn').onclick = async () => {
+      const em = f.email.value.trim(); if (!em) { toast('Escribe tu correo'); f.email.focus(); return; }
+      const r = await SB.client.auth.signInWithOtp({ email: em, options: { shouldCreateUser: true } });
+      if (r.error) { toast(r.error.message); return; }
+      mode = 'code'; el.querySelector('#pwF').hidden = true; el.querySelector('#codeF').hidden = false; el.querySelector('#codeBtn').hidden = true; el.querySelector('#authGo').textContent = 'Confirmar código'; f.code.focus(); toast('Te hemos enviado un código', true);
+    };
+    f.onsubmit = async e => {
+      e.preventDefault(); const em = f.email.value.trim(); const b = el.querySelector('#authGo'); b.disabled = true;
+      try {
+        const r = mode === 'pw' ? await SB.client.auth.signInWithPassword({ email: em, password: f.pw.value }) : await SB.client.auth.verifyOtp({ email: em, token: f.code.value.trim(), type: 'email' });
+        if (r.error) throw r.error;
+        close(); toast('Sesión iniciada', true);
+      } catch (err) { toast(/invalid login/i.test(err.message || '') ? 'Correo o contraseña incorrectos' : (err.message || 'No se pudo entrar')); b.disabled = false; }
+    };
+  });
+}
+document.addEventListener('click', async e => {
+  if (e.target.id === 'inBtn') openAuth();
+  if (e.target.id === 'outBtn') { await SB.client.auth.signOut(); toast('Sesión cerrada. Tus datos siguen en este dispositivo.'); }
+});
+$('#addBtn').onclick = () => openRecord(null);
+$('#list').addEventListener('click', e => { const li = e.target.closest('.row'); if (li) openRecord(S.data.interventions.get(li.dataset.id)); });
+$('#list').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('row')) { e.preventDefault(); e.target.click(); } });
+$('#sBtn').onclick = () => { const box = $('#sbox'), open = !box.classList.contains('open'); box.classList.toggle('open', open); $('#sBtn').setAttribute('aria-expanded', open); const q = $('#q'); q.tabIndex = open ? 0 : -1; if (open) setTimeout(() => q.focus(), 60); else { q.value = ''; query = ''; render(); } };
+let qt; $('#q').addEventListener('input', e => { clearTimeout(qt); qt = setTimeout(() => { query = e.target.value; render(); }, 100); });
+$('#q').addEventListener('focus', () => $('#addBtn').classList.add('away'));
+$('#q').addEventListener('blur', () => { if (!document.querySelector('.ov')) $('#addBtn').classList.remove('away'); });
+
+const extras = window.claude ? Promise.resolve() : Promise.all(['config.js', 'datos-iniciales.js'].map(f => loadScript(f).catch(() => { })));
+if (!window.claude && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+extras.then(init).then(prepare).then(render).catch(e => { console.error(e); $('#note').innerHTML = '<div class="note">No se pudo iniciar: ' + esc(e.message || e) + '</div>'; });
+}
+</script>
+</body>
+</html>
