@@ -56,8 +56,11 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .plate{border:1px solid var(--ln2);border-radius:4px;padding:2px 8px;color:var(--ink);font-size:13px;font-weight:500;letter-spacing:.06em}
 .pic{margin:22px -8px 0;aspect-ratio:2.4/1;display:grid;place-items:center}
 .pic img{width:100%;height:100%;object-fit:contain}
-.odo{margin-top:22px;padding-top:18px;border-top:1px solid var(--ln)}
-.odo .l{display:block;font-size:13px;color:var(--mut);margin-bottom:10px}
+.odo{display:block;width:100%;margin-top:22px;padding:18px 0 4px;border:0;border-top:1px solid var(--ln);background:none;color:inherit;text-align:left;cursor:pointer;transition:transform 100ms var(--ease)}
+.odo:active{transform:scale(.99)}
+.odo .l{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:10px}
+.odo .upd{color:var(--ac);font-weight:500;transition:opacity var(--t1) var(--ease)}
+@media(hover:hover){.odo .upd{opacity:.75}.odo:hover .upd{opacity:1}}
 .drums{display:flex;align-items:flex-end;gap:5px;font-size:clamp(34px,10.5vw,46px);font-weight:500;line-height:1}
 .dg{position:relative;width:.8em;height:1.3em;overflow:hidden;border-radius:6px;background:#0b0b0b;border:1px solid var(--ln2);box-shadow:inset 0 10px 10px -8px #000,inset 0 -10px 10px -8px #000}
 .dg::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#ffffff0d;pointer-events:none}
@@ -82,7 +85,7 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
     <h1 id="vName" class="in" style="--d:40ms">Mi coche</h1>
     <div class="sub in" id="vSub" style="--d:80ms"></div>
     <div class="pic in" id="pic" hidden style="--d:120ms"><img src="focus.webp" alt="" id="vImg"></div>
-    <div class="odo in" style="--d:160ms"><span class="l">Kilometraje</span><div class="drums" id="kmV" role="img" aria-label="Kilometraje desconocido"></div></div>
+    <button type="button" class="odo in" id="kmBtn" style="--d:160ms" aria-describedby="kmV"><span class="l"><span>Kilometraje</span><span class="upd">Actualizar</span></span><div class="drums" id="kmV" role="img" aria-label="Kilometraje desconocido"></div></button>
     <div class="figs in" style="--d:200ms">
       <div class="fig"><span class="l">Gasto total</span><span class="v tn" id="totV">0 €</span></div>
       <div class="fig"><span class="l" id="yLab">Este año</span><span class="v tn" id="yearV">0 €</span></div>
@@ -292,7 +295,7 @@ function del(c, id) { const o = S.data[c].get(id); if (!o) return; save(c, { id,
 let VID = null;
 const veh = () => S.data.vehicles.get(VID);
 const recs = () => [...S.data.interventions.values()].filter(r => r.vehicleId === VID && !r.deleted).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.km || 0) - (a.km || 0) || (b.createdAt || '').localeCompare(a.createdAt || ''));
-function curKm() { const ks = recs().map(r => r.km).filter(k => typeof k === 'number'); return ks.length ? Math.max(...ks) : null; }
+function curKm() { const ks = recs().map(r => r.km).filter(k => typeof k === 'number'); const v = veh(); if (v && typeof v.km === 'number') ks.push(v.km); return ks.length ? Math.max(...ks) : null; }
 function prepare() {
   const seed = window.FOSO_SEED || {};
   ['vehicles', 'interventions', 'settings'].forEach(c => (seed[c] || []).forEach(x => { const l = S.data[c].get(x.id); if (!l || newer(x, l)) { S.data[c].set(x.id, x); write(c, x); } }));
@@ -461,6 +464,27 @@ document.addEventListener('click', async e => {
   if (e.target.id === 'inBtn') openAuth();
   if (e.target.id === 'outBtn') { await SB.client.auth.signOut(); toast('Sesión cerrada. Tus datos siguen en este dispositivo.'); }
 });
+function openKm() {
+  const k = curKm(); const maxRec = Math.max(0, ...recs().map(r => r.km || 0));
+  sheet(`<div class="sh"><h3>Kilometraje</h3><button type="button" class="x" data-x="c" aria-label="Cerrar">${ic('x')}</button></div>
+  <form novalidate autocomplete="off"><label class="f" id="fK"><span>Kilómetros que marca ahora el coche</span><div class="unit"><input name="km" class="tn" inputmode="numeric" enterkeyhint="done" value="${k != null ? esc(nf0.format(k)) : ''}"><em>km</em></div></label>
+  <p style="margin:-4px 0 18px;font-size:14px;color:var(--dim)">Solo actualiza el cuentakilómetros: no añade nada al historial ni al gasto.</p>
+  <div class="acts"><button type="submit" class="btn pri">Guardar kilometraje</button></div></form>`, (el, close) => {
+    const f = el.querySelector('form');
+    el.querySelector('[data-x=c]').onclick = close;
+    setTimeout(() => { f.km.focus(); f.km.select(); }, matchMedia('(min-width:760px)').matches ? 60 : 300);
+    f.km.addEventListener('blur', () => { const n = N(f.km.value); if (n != null && !isNaN(n)) f.km.value = nf0.format(n); });
+    f.onsubmit = e => {
+      e.preventDefault(); const n = N(f.km.value);
+      if (n == null || isNaN(n) || n < 0) { el.querySelector('#fK').classList.add('bad'); toast('Escribe los kilómetros'); f.km.focus(); return; }
+      el.querySelector('#fK').classList.remove('bad');
+      if (n < maxRec && !f.dataset.ok) { f.dataset.ok = 1; toast('Es menos que el último registro (' + nf0.format(maxRec) + ' km). Pulsa otra vez para guardarlo.'); return; }
+      const b = f.querySelector('.btn.pri'); b.disabled = true; b.innerHTML = '<svg class="ck" viewBox="0 0 24 24" aria-label="Guardado"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+      setTimeout(() => { close(); setTimeout(() => { save('vehicles', { ...veh(), km: n, kmDate: today() }); toast('Kilometraje actualizado', true); }, 120); }, RM.matches ? 0 : 320);
+    };
+  });
+}
+$('#kmBtn').onclick = openKm;
 $('#addBtn').onclick = () => openRecord(null);
 $('#list').addEventListener('click', e => { const li = e.target.closest('.row'); if (li) openRecord(S.data.interventions.get(li.dataset.id)); });
 $('#list').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('row')) { e.preventDefault(); e.target.click(); } });
